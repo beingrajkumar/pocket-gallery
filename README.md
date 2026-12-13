@@ -1,4 +1,4 @@
-# Pocket APP
+# Pocket Gallery
 
 Pocket APP is a mobile art gallery for exploring, viewing, and saving artwork from the Cleveland Museum of Art Open Access collection. Browse artworks, search by keyword or culture, open detailed artwork pages, and keep favorites locally on the device.
 

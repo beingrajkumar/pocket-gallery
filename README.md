@@ -2,6 +2,34 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## SDK versions
+
+- Expo SDK: 58
+- React: 19.3.0
+- React Native: 0.88.2
+
+## Design
+
+### Core screens
+
+| Explore | Artwork detail | Display settings |
+| --- | --- | --- |
+| <img src="design/explore.png" alt="Explore screen" width="220"> | <img src="design/detail.png" alt="Artwork detail" width="220"> | <img src="design/display_settings.png" alt="Display settings" width="220"> |
+
+| Saved gallery | Saved artwork post |
+| --- | --- |
+| <img src="design/saved.png" alt="Saved gallery" width="220"> | <img src="design/saved_with_post.png" alt="Saved artwork post" width="220"> |
+
+### Dark contrast
+
+| Explore | Detail | Saved |
+| --- | --- | --- |
+| <img src="design/ui_dark_contrast/contrast_explore.png" alt="Dark contrast explore screen" width="220"> | <img src="design/ui_dark_contrast/contrast_detail.png" alt="Dark contrast detail screen" width="220"> | <img src="design/ui_dark_contrast/contrast_saved.png" alt="Dark contrast saved screen" width="220"> |
+
+| Contrast mode toggle | Detail bottom |
+| --- | --- |
+| <img src="design/ui_dark_contrast/contrast_mode_toggle.png" alt="Contrast mode toggle" width="220"> | <img src="design/ui_dark_contrast/detail_bottom_contrast.png" alt="Dark contrast detail bottom" width="220"> |
+
 ## Get started
 
 1. Install dependencies

@@ -1,6 +1,8 @@
-# Welcome to your Expo app 👋
+# Pocket APP
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Pocket APP is a mobile art gallery for exploring, viewing, and saving artwork from the Cleveland Museum of Art Open Access collection. Browse artworks, search by keyword or culture, open detailed artwork pages, and keep favorites locally on the device.
+
+The app includes configurable display options and a high-contrast dark theme for an accessible viewing experience.
 
 ## SDK versions
 

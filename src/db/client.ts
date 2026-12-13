@@ -1,15 +1,12 @@
 import { drizzle } from "drizzle-orm/expo-sqlite";
-import { openDatabaseSync } from "expo-sqlite";
+import { openDatabaseAsync } from "expo-sqlite";
 import * as schema from "./schema";
 
-export const sqlite = openDatabaseSync("pocket-gallery.db", {
-  enableChangeListener: true,
-});
-
-export const database = drizzle(sqlite, { schema });
-
-export function initializeDatabase() {
-  sqlite.execSync(`
+async function createDatabase() {
+  const sqlite = await openDatabaseAsync("pocket-gallery.db", {
+    enableChangeListener: true,
+  });
+  await sqlite.execAsync(`
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS artworks (
       id INTEGER PRIMARY KEY NOT NULL,
@@ -37,4 +34,18 @@ export function initializeDatabase() {
       value TEXT NOT NULL
     );
   `);
+  return drizzle(sqlite, { schema });
+}
+
+type GalleryDatabase = Awaited<ReturnType<typeof createDatabase>>;
+
+let databasePromise: Promise<GalleryDatabase> | undefined;
+
+export function getDatabase() {
+  databasePromise ??= createDatabase();
+  return databasePromise;
+}
+
+export async function initializeDatabase() {
+  await getDatabase();
 }

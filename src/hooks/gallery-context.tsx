@@ -36,7 +36,7 @@ type GalleryContextValue = {
 };
 
 const defaultPreferences: GalleryPreferences = {
-  textScale: 1.2,
+  textScale: 1,
   highContrast: false,
   dataSaver: true,
   textOnly: false,
@@ -54,7 +54,7 @@ export function GalleryProvider({ children }: PropsWithChildren) {
     let active = true;
     async function hydrate() {
       try {
-        initializeDatabase();
+        await initializeDatabase();
         const [storedPreferences, ids] = await Promise.all([
           getPreference("display", defaultPreferences),
           getFavoriteIds(),

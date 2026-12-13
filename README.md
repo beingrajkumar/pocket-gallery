@@ -2,7 +2,7 @@
 
 Pocket APP is a mobile art gallery for exploring, viewing, and saving artwork from the Cleveland Museum of Art Open Access collection. Browse artworks, search by keyword or culture, open detailed artwork pages, and keep favorites locally on the device.
 
-The app includes configurable display options and a high-contrast dark theme for an accessible viewing experience.
+The app includes configurable display options and a high - contrast dark theme for an accessible viewing experience.
 
 ## SDK versions
 
@@ -14,22 +14,22 @@ The app includes configurable display options and a high-contrast dark theme for
 
 ### Core screens
 
-| Explore | Artwork detail | Display settings |
-| --- | --- | --- |
+| Explore                                                         | Artwork detail                                                 | Display settings                                                           |
+| --------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <img src="design/explore.png" alt="Explore screen" width="220"> | <img src="design/detail.png" alt="Artwork detail" width="220"> | <img src="design/display_settings.png" alt="Display settings" width="220"> |
 
-| Saved gallery | Saved artwork post |
-| --- | --- |
+| Saved gallery                                                | Saved artwork post                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | <img src="design/saved.png" alt="Saved gallery" width="220"> | <img src="design/saved_with_post.png" alt="Saved artwork post" width="220"> |
 
 ### Dark contrast
 
-| Explore | Detail | Saved |
-| --- | --- | --- |
+| Explore                                                                                                 | Detail                                                                                                | Saved                                                                                               |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | <img src="design/ui_dark_contrast/contrast_explore.png" alt="Dark contrast explore screen" width="220"> | <img src="design/ui_dark_contrast/contrast_detail.png" alt="Dark contrast detail screen" width="220"> | <img src="design/ui_dark_contrast/contrast_saved.png" alt="Dark contrast saved screen" width="220"> |
 
-| Contrast mode toggle | Detail bottom |
-| --- | --- |
+| Contrast mode toggle                                                                                | Detail bottom                                                                                                |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | <img src="design/ui_dark_contrast/contrast_mode_toggle.png" alt="Contrast mode toggle" width="220"> | <img src="design/ui_dark_contrast/detail_bottom_contrast.png" alt="Dark contrast detail bottom" width="220"> |
 
 ## Get started

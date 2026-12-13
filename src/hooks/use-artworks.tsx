@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export function useArtworks() {
   const { ready } = useGallery();
   const [items, setItems] = useState<Artwork[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
@@ -17,8 +18,11 @@ export function useArtworks() {
     setError(null);
     try {
       const results = await searchClevelandArtworks(query, 0, 24, culture);
-      await saveArtworks(results);
-      if (currentRequest === requestId.current) setItems(results);
+      await saveArtworks(results.items);
+      if (currentRequest === requestId.current) {
+        setItems(results.items);
+        setTotal(results.total);
+      }
     } catch (cause) {
       if (currentRequest === requestId.current) {
         setError(
@@ -32,21 +36,21 @@ export function useArtworks() {
             const normalizedQuery = query.trim().toLocaleLowerCase();
             const normalizedCulture = culture.trim().toLocaleLowerCase();
             if (currentRequest === requestId.current) {
-              setItems(
-                cached.filter((item) => {
-                  const matchesQuery =
-                    !normalizedQuery ||
-                    `${item.title} ${item.creators} ${item.department} ${item.culture}`
-                      .toLocaleLowerCase()
-                      .includes(normalizedQuery);
-                  const matchesCulture =
-                    !normalizedCulture ||
-                    item.culture
-                      .toLocaleLowerCase()
-                      .includes(normalizedCulture);
-                  return matchesQuery && matchesCulture;
-                }),
-              );
+              const filtered = cached.filter((item) => {
+                const matchesQuery =
+                  !normalizedQuery ||
+                  `${item.title} ${item.creators} ${item.department} ${item.culture}`
+                    .toLocaleLowerCase()
+                    .includes(normalizedQuery);
+                const matchesCulture =
+                  !normalizedCulture ||
+                  item.culture
+                    .toLocaleLowerCase()
+                    .includes(normalizedCulture);
+                return matchesQuery && matchesCulture;
+              });
+              setItems(filtered);
+              setTotal(filtered.length);
             }
           } catch (cacheCause) {
             if (currentRequest === requestId.current) {
@@ -77,9 +81,10 @@ export function useArtworks() {
           24,
           culture,
         );
-        await saveArtworks(results);
+        await saveArtworks(results.items);
         if (currentRequest === requestId.current) {
-          setItems((previous) => [...previous, ...results]);
+          setItems((previous) => [...previous, ...results.items]);
+          setTotal(results.total);
         }
       } catch (cause) {
         if (currentRequest === requestId.current) {
@@ -102,7 +107,10 @@ export function useArtworks() {
     async function load() {
       try {
         const cached = await getCachedArtworks();
-        if (active && cached.length > 0) setItems(cached);
+        if (active && cached.length > 0) {
+          setItems(cached);
+          setTotal(cached.length);
+        }
       } catch (cause) {
         if (active)
           setError(
@@ -122,6 +130,7 @@ export function useArtworks() {
 
   return {
     items,
+    total,
     loading,
     error,
     search: refresh,

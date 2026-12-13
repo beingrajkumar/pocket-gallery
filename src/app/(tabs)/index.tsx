@@ -26,7 +26,8 @@ export default function ExploreScreen() {
     ready,
     error: storageError,
   } = useGallery();
-  const { items, loading, error, search, loadMore, retry } = useArtworks();
+  const { items, total, loading, error, search, loadMore, retry } =
+    useArtworks();
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [filter, setFilter] = useState("All works");
@@ -63,7 +64,8 @@ export default function ExploreScreen() {
               { color: colors.muted, fontSize: 14 * scale },
             ]}
           >
-            Open access
+            {items.length.toLocaleString()} out of {total.toLocaleString()}{" "}
+            results
           </Text>
         </View>
         <Text
@@ -166,7 +168,7 @@ export default function ExploreScreen() {
             onToggleSaved={() => void toggleFavorite(artwork)}
           />
         ))}
-        {items.length > 0 && (
+        {items.length > 0 && items.length < total && (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: loading }}

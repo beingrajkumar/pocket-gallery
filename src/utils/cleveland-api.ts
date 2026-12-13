@@ -89,13 +89,22 @@ export async function searchClevelandArtworks(
   if (!response.ok) {
     throw new Error(`Cleveland Museum API returned ${response.status}.`);
   }
-  const payload = (await response.json()) as { data?: ClevelandArtwork[] };
-  if (!Array.isArray(payload.data)) {
+  const payload = (await response.json()) as {
+    data?: ClevelandArtwork[];
+    info?: { total?: number };
+  };
+  if (
+    !Array.isArray(payload.data) ||
+    typeof payload.info?.total !== "number"
+  ) {
     throw new Error(
       "The Cleveland Museum API returned an unexpected response.",
     );
   }
-  return payload.data.map(normalize);
+  return {
+    items: payload.data.map(normalize),
+    total: payload.info.total,
+  };
 }
 
 export async function fetchClevelandArtwork(id: number) {

@@ -6,7 +6,13 @@ import { useGallery } from "@/hooks/gallery-context";
 import { getColors } from "@/utils/theme";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 export default function SavedScreen() {
   const {
@@ -18,8 +24,15 @@ export default function SavedScreen() {
   } = useGallery();
   const [items, setItems] = useState<Artwork[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [removedArtwork, setRemovedArtwork] = useState<Artwork | null>(null);
   const colors = getColors(preferences);
   const scale = preferences.textScale;
+
+  useEffect(() => {
+    if (!removedArtwork) return;
+    const timeout = setTimeout(() => setRemovedArtwork(null), 5000);
+    return () => clearTimeout(timeout);
+  }, [removedArtwork]);
 
   useEffect(() => {
     if (!ready) return;
@@ -43,6 +56,17 @@ export default function SavedScreen() {
       active = false;
     };
   }, [favoriteIds, ready]);
+
+  const removeFavorite = async (artwork: Artwork) => {
+    const saved = await toggleFavorite(artwork);
+    if (saved === false) setRemovedArtwork(artwork);
+  };
+
+  const undoRemove = async () => {
+    if (!removedArtwork) return;
+    const saved = await toggleFavorite(removedArtwork);
+    if (saved) setRemovedArtwork(null);
+  };
 
   return (
     <View style={[styles.page, { backgroundColor: colors.background }]}>
@@ -149,10 +173,45 @@ export default function SavedScreen() {
             preferences={preferences}
             saved
             onOpen={() => router.push(`/artwork/${artwork.id}`)}
-            onToggleSaved={() => void toggleFavorite(artwork)}
+            onToggleSaved={() => void removeFavorite(artwork)}
           />
         ))}
       </ScrollView>
+      {removedArtwork && (
+        <View
+          accessibilityLiveRegion="polite"
+          style={[
+            styles.snackbar,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.snackbarMessage,
+              { color: colors.text, fontSize: 14 * scale },
+            ]}
+          >
+            Removed from saved
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Undo removing ${removedArtwork.title}`}
+            onPress={() => void undoRemove()}
+            style={styles.undoButton}
+          >
+            <Text
+              style={{
+                color: colors.accent,
+                fontSize: 14 * scale,
+                fontWeight: "800",
+              }}
+            >
+              Undo
+            </Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -182,6 +241,30 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 15,
     marginTop: 5,
+  },
+  snackbar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    bottom: 14,
+    minHeight: 54,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    elevation: 6,
+  },
+  snackbarMessage: {
+    flex: 1,
+    fontWeight: "700",
+  },
+  undoButton: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 8,
   },
   browse: {
     overflow: "hidden",

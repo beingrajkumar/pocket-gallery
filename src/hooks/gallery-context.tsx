@@ -32,7 +32,7 @@ type GalleryContextValue = {
     key: K,
     value: GalleryPreferences[K],
   ) => Promise<void>;
-  toggleFavorite: (artwork: Artwork) => Promise<void>;
+  toggleFavorite: (artwork: Artwork) => Promise<boolean | undefined>;
 };
 
 const defaultPreferences: GalleryPreferences = {
@@ -102,15 +102,24 @@ export function GalleryProvider({ children }: PropsWithChildren) {
 
   const toggleFavorite = useCallback(async (artwork: Artwork) => {
     try {
-      await persistFavorite(artwork);
-      setFavoriteIds(await getFavoriteIds());
+      const saved = await persistFavorite(artwork);
+      setFavoriteIds((previous) => {
+        if (saved) {
+          return previous.includes(artwork.id)
+            ? previous
+            : [...previous, artwork.id];
+        }
+        return previous.filter((id) => id !== artwork.id);
+      });
       setError(null);
+      return saved;
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
           : "Unable to update saved artworks.",
       );
+      return undefined;
     }
   }, []);
 

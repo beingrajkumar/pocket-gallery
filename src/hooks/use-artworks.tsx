@@ -11,12 +11,12 @@ export function useArtworks() {
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
-  const refresh = useCallback(async (query = "") => {
+  const refresh = useCallback(async (query = "", culture = "") => {
     const currentRequest = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const results = await searchClevelandArtworks(query);
+      const results = await searchClevelandArtworks(query, 0, 24, culture);
       await saveArtworks(results);
       if (currentRequest === requestId.current) setItems(results);
     } catch (cause) {
@@ -26,25 +26,36 @@ export function useArtworks() {
             ? cause.message
             : "Unable to load the collection.",
         );
-        if (query.trim()) {
+        if (query.trim() || culture.trim()) {
           try {
             const cached = await getCachedArtworks();
             const normalizedQuery = query.trim().toLocaleLowerCase();
+            const normalizedCulture = culture.trim().toLocaleLowerCase();
             if (currentRequest === requestId.current) {
               setItems(
-                cached.filter((item) =>
-                  `${item.title} ${item.creators} ${item.department}`
-                    .toLocaleLowerCase()
-                    .includes(normalizedQuery),
-                ),
+                cached.filter((item) => {
+                  const matchesQuery =
+                    !normalizedQuery ||
+                    `${item.title} ${item.creators} ${item.department} ${item.culture}`
+                      .toLocaleLowerCase()
+                      .includes(normalizedQuery);
+                  const matchesCulture =
+                    !normalizedCulture ||
+                    item.culture
+                      .toLocaleLowerCase()
+                      .includes(normalizedCulture);
+                  return matchesQuery && matchesCulture;
+                }),
               );
             }
           } catch (cacheCause) {
-            setError(
-              cacheCause instanceof Error
-                ? cacheCause.message
-                : "Unable to read the offline collection.",
-            );
+            if (currentRequest === requestId.current) {
+              setError(
+                cacheCause instanceof Error
+                  ? cacheCause.message
+                  : "Unable to read the offline collection.",
+              );
+            }
           }
         }
       }
@@ -54,13 +65,18 @@ export function useArtworks() {
   }, []);
 
   const loadMore = useCallback(
-    async (query = "") => {
+    async (query = "", culture = "") => {
       if (loading) return;
       const currentRequest = ++requestId.current;
       setLoading(true);
       setError(null);
       try {
-        const results = await searchClevelandArtworks(query, items.length);
+        const results = await searchClevelandArtworks(
+          query,
+          items.length,
+          24,
+          culture,
+        );
         await saveArtworks(results);
         if (currentRequest === requestId.current) {
           setItems((previous) => [...previous, ...results]);
@@ -110,6 +126,6 @@ export function useArtworks() {
     error,
     search: refresh,
     loadMore,
-    retry: () => refresh(),
+    retry: refresh,
   };
 }

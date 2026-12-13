@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 
-const filters = ["All works", "American", "European", "Japanese"];
+const filters = ["All works", "American", "European", "Nepalese"];
 
 export default function ExploreScreen() {
   const {
@@ -32,19 +32,12 @@ export default function ExploreScreen() {
   const [filter, setFilter] = useState("All works");
   const colors = getColors(preferences);
   const scale = preferences.textScale;
-  const visibleItems =
-    filter === "All works"
-      ? items
-      : items.filter((item) =>
-          item.department
-            .toLocaleLowerCase()
-            .includes(filter.toLocaleLowerCase()),
-        );
+  const selectedCulture = filter === "All works" ? "" : filter;
 
   const submitSearch = () => {
     Keyboard.dismiss();
     setSubmittedQuery(query.trim());
-    void search(query.trim());
+    void search(query.trim(), selectedCulture);
   };
   const openArtwork = (id: number) => router.push(`/artwork/${id}`);
 
@@ -103,7 +96,7 @@ export default function ExploreScreen() {
             </Text>
             <Pressable
               accessibilityRole="button"
-              onPress={retry}
+              onPress={() => void retry(submittedQuery, selectedCulture)}
               style={styles.retry}
             >
               <Text
@@ -134,7 +127,7 @@ export default function ExploreScreen() {
             </Text>
           </View>
         )}
-        {visibleItems.length === 0 && ready && !loading && (
+        {items.length === 0 && ready && !loading && (
           <View
             style={[
               styles.empty,
@@ -163,7 +156,7 @@ export default function ExploreScreen() {
             </Text>
           </View>
         )}
-        {visibleItems.map((artwork) => (
+        {items.map((artwork) => (
           <ArtworkCard
             key={artwork.id}
             artwork={artwork}
@@ -173,12 +166,12 @@ export default function ExploreScreen() {
             onToggleSaved={() => void toggleFavorite(artwork)}
           />
         ))}
-        {visibleItems.length > 0 && (
+        {items.length > 0 && (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: loading }}
             disabled={loading}
-            onPress={() => void loadMore(submittedQuery)}
+            onPress={() => void loadMore(submittedQuery, selectedCulture)}
             style={[styles.loadMore, { borderColor: colors.border }]}
           >
             {loading ? (
@@ -215,7 +208,10 @@ export default function ExploreScreen() {
                 key={item}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                onPress={() => setFilter(item)}
+                onPress={() => {
+                  setFilter(item);
+                  void search(submittedQuery, item === "All works" ? "" : item);
+                }}
                 style={[
                   styles.filter,
                   {
@@ -287,7 +283,7 @@ export default function ExploreScreen() {
               onPress={() => {
                 setQuery("");
                 setSubmittedQuery("");
-                void search("");
+                void search("", selectedCulture);
               }}
               style={[styles.clearButton, { borderColor: colors.border }]}
             >

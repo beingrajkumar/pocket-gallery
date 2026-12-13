@@ -74,6 +74,7 @@ export async function searchClevelandArtworks(
   query: string,
   skip = 0,
   limit = 24,
+  culture = "",
 ) {
   const params = new URLSearchParams({
     has_image: "1",
@@ -82,6 +83,7 @@ export async function searchClevelandArtworks(
     fields: FIELDS,
   });
   if (query.trim()) params.set("q", query.trim());
+  if (culture.trim()) params.set("culture", culture.trim());
 
   const response = await fetch(`${API_URL}?${params.toString()}`);
   if (!response.ok) {
